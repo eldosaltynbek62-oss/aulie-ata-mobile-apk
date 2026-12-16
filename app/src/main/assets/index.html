@@ -244,6 +244,23 @@
       </div>
     </div>
 
+    <!-- ==================== SCREEN 3.5: CONNECTING TO SERVER GUI ==================== -->
+    <div id="screenConnecting" class="hidden relative z-20 flex-col h-full flex-1 justify-center items-center p-6 bg-[#0b0f17]/95">
+      <div class="w-full max-w-md glass-panel rounded-3xl p-6 text-center space-y-4 border border-amber-400/35 shadow-2xl">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
+          <i data-lucide="radio" class="w-7 h-7 animate-pulse"></i>
+        </div>
+        <div>
+          <p id="connServerIp" class="text-[11px] font-bold text-sky-300 tracking-widest uppercase">185.207.214.14:2337</p>
+          <h3 id="connTitle" class="text-lg font-black text-white mt-1">Aulie-Ata Mobile-ға қосылуда...</h3>
+          <p id="connStepText" class="text-xs text-amber-300 font-medium mt-1.5">Сервермен байланыс орнатылуда...</p>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="connBar" class="h-full gold-gradient transition-all duration-200" style="width: 15%"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== SCREEN 4: LANDSCAPE IN-GAME TARAZ PREVIEW ==================== -->
     <div id="screenGame" class="hidden relative z-20 flex-col h-full flex-1 justify-between p-3.5 sm:p-5 select-none">
       <div class="absolute inset-0 -z-10 overflow-hidden bg-slate-950">
@@ -651,7 +668,7 @@
         shell.classList.remove('shell-portrait');
         shell.classList.add('shell-landscape');
       }
-      ['screenLauncher', 'screenLoading', 'screenServers', 'screenGame'].forEach(s => {
+      ['screenLauncher', 'screenLoading', 'screenServers', 'screenConnecting', 'screenGame'].forEach(s => {
         const el = document.getElementById(s);
         if (s === id) {
           el.classList.remove('hidden');
@@ -806,7 +823,31 @@
     document.getElementById('btnStartGame').addEventListener('click', () => {
       const nick = document.getElementById('inputNick').value.trim() || 'Kairat_Taraz';
       const srv = SERVERS.find(s => s.id === state.selectedServerId) || SERVERS[0];
-      enterGameWorld(nick, srv);
+      showScreen('screenConnecting');
+      const connTitle = document.getElementById('connTitle');
+      const connStep = document.getElementById('connStepText');
+      const connBar = document.getElementById('connBar');
+      const connIp = document.getElementById('connServerIp');
+      const titles = {
+        kk: 'Aulie-Ata Mobile-ға қосылуда...',
+        ru: 'Соединение к Aulie-Ata Mobile...',
+        ky: 'Aulie-Ata Mobile туташууда...',
+        uz: 'Aulie-Ata Mobile-ga ulanilmoqda...'
+      };
+      const steps = {
+        kk: ['Сервермен байланыс: 185.207.214.14:2337...', nick + ' аккаунты тексерілуде...', 'Тараз әлеміне кіру...'],
+        ru: ['Подключение: 185.207.214.14:2337...', 'Проверка игрока ' + nick + '...', 'Вход в мир Тараза...'],
+        ky: ['Туташуу: 185.207.214.14:2337...', nick + ' текшерилүүдө...', 'Таразга кирүү...'],
+        uz: ['Ulanish: 185.207.214.14:2337...', nick + ' tekshirilmoqda...', 'Tarozga kirish...']
+      };
+      connIp.textContent = srv.id === 1 ? '185.207.214.14:2337' : '185.207.214.14:233' + (6 + srv.id);
+      connTitle.textContent = titles[state.lang] || titles.kk;
+      const list = steps[state.lang] || steps.kk;
+      connBar.style.width = '25%';
+      connStep.textContent = list[0];
+      setTimeout(() => { connBar.style.width = '65%'; connStep.textContent = list[1]; }, 650);
+      setTimeout(() => { connBar.style.width = '100%'; connStep.textContent = list[2]; }, 1300);
+      setTimeout(() => { enterGameWorld(nick, srv); }, 1850);
     });
 
     // --- In-Game World ---
